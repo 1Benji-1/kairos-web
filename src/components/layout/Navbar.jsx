@@ -157,7 +157,7 @@ export default function Navbar() {
             }`}
             aria-label="Contactar"
           >
-            <span className="material-symbols-outlined text-2xl">call</span>
+            <span className="material-symbols-outlined text-2xl">mail</span>
           </a>
         </div>
       </div>

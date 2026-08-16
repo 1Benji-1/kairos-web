@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom'
 
 export default function PackageCard({ pkg }) {
-  // Manejo seguro de la imagen por si no se subió ninguna
   const imageUrl = pkg.cardImage || 'https://via.placeholder.com/600x400?text=KAIROS'
 
   return (
-    <div className="bg-primary-container rounded-xl overflow-hidden champagne-glow flex flex-col justify-between">
+    <div className="h-full bg-primary-container rounded-xl overflow-hidden champagne-glow flex flex-col justify-between">
       <div>
         <div className="relative h-64 overflow-hidden">
-          <img alt={pkg.name} className="w-full h-full object-cover" src={imageUrl} />
+          <img alt={pkg.name} className="w-full h-full object-cover" src={imageUrl} draggable={false} />
         </div>
         <div className="p-8">
           <div className="flex justify-between items-start mb-4">

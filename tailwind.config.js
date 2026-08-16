@@ -68,6 +68,7 @@ export default {
       },
       fontFamily: {
         cinzel: ['Cinzel', 'serif'],
+        script: ['Great Vibes', 'cursive'],
         'body-md': ['Plus Jakarta Sans', 'sans-serif'],
         'headline-lg': ['Playfair Display', 'serif'],
         'label-sm': ['Plus Jakarta Sans', 'sans-serif'],

@@ -1,45 +1,52 @@
 export default function Hero() {
   return (
     <section
-      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden"
+      className="relative min-h-[100dvh] w-full flex flex-col justify-center items-center text-center overflow-hidden px-6"
       id="inicio"
     >
+      {/* Fondo fotográfico con velo suave */}
       <div className="absolute inset-0 z-0">
         <img
           src="/hero.jpg"
           alt="KAIROS - Bodas por Daniela Vaca"
           className="w-full h-full object-cover object-top"
         />
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/60" />
       </div>
 
-      <div className="relative z-10 w-full flex flex-col items-center justify-center text-center px-5 sm:px-8 md:px-margin-desktop py-20">
-        <div className="max-w-2xl mx-auto">
+      {/* Contenido central perfectamente alineado */}
+      <div className="relative z-10 flex flex-col items-center max-w-4xl">
 
-          <h1 className="font-display-lg-mobile md:font-display-lg text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-on-primary font-normal leading-tight md:leading-[1.15] mb-5 drop-shadow-md">
-            Organización de bodas y espacios exclusivos
-          </h1>
+        {/* 1. Título principal */}
+        <h1 className="font-headline-lg text-4xl sm:text-5xl md:text-7xl text-white font-normal leading-[1.1] drop-shadow-lg mb-2 md:mb-1">
+          El arte de celebrar <br />
+          <span className="font-script text-secondary text-5xl sm:text-6xl md:text-8xl font-normal drop-shadow-md">
+            tu historia de amor
+          </span>
+        </h1>
 
-          <p className="font-body-md text-sm sm:text-base md:text-lg text-on-primary/95 mb-8 sm:mb-10 max-w-xl mx-auto font-light drop-shadow leading-relaxed">
-            Te acompaño desde la primera idea hasta el último instante de tu celebración. Diseñamos cada detalle para que vivas tu gran día con total tranquilidad y sin preocupaciones.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-6 w-full max-w-xs sm:max-w-none mx-auto">
-            <a
-              href="#paquetes"
-              className="w-full sm:w-auto bg-secondary text-on-secondary px-6 py-3.5 sm:px-8 sm:py-4 rounded font-label-sm text-xs tracking-widest hover:scale-[1.02] transition-transform duration-300 shadow-lg text-center uppercase"
-            >
-              Ver paquetes y locales
-            </a>
-            <a
-              href="#contacto"
-              className="w-full sm:w-auto border border-on-primary text-on-primary px-6 py-3.5 sm:px-8 sm:py-4 rounded font-label-sm text-xs tracking-widest hover:bg-on-primary/10 transition-colors duration-300 backdrop-blur-sm text-center uppercase"
-            >
-              Hablar con Daniela
-            </a>
-          </div>
+        {/* 2. Etiqueta "By Daniela Vaca" más juntita al texto */}
+        <div className="flex flex-col items-center mt-2 md:mt-0">
+          <div className="w-12 h-[1px] bg-secondary/80 mb-3"></div>
+          <span className="text-xs md:text-sm font-label-sm tracking-[0.3em] uppercase text-white/90">
+            By Daniela Vaca • Wedding Planner
+          </span>
         </div>
+
       </div>
+
+      {/* 3. Indicador de scroll estilo editorial anclado abajo */}
+      <a
+        href="#paquetes"
+        className="absolute bottom-8 md:bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 z-10 group cursor-pointer opacity-80 hover:opacity-100 transition-opacity duration-300"
+        aria-label="Descubrir propuestas"
+      >
+        <span className="text-[9px] md:text-[11px] font-label-sm tracking-[0.4em] uppercase text-white">
+          Nuestras propuestas
+        </span>
+        {/* Línea fina vertical con degradado que invita a deslizar */}
+        <div className="w-[1px] h-12 md:h-16 bg-gradient-to-b from-white to-transparent group-hover:h-20 transition-all duration-500"></div>
+      </a>
     </section>
   )
 }

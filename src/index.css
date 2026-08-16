@@ -24,3 +24,8 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}

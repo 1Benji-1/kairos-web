@@ -1,8 +1,45 @@
+import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+
 export default function WhatsappButton() {
+  const { pathname } = useLocation()
+  const [isVisible, setIsVisible] = useState(false)
+
+  useEffect(() => {
+    const checkVisibility = () => {
+      // 1. Si estamos en cualquier OTRA página (Faq, Paquetes, etc.), siempre se muestra
+      if (pathname !== '/') {
+        setIsVisible(true)
+        return
+      }
+
+      // 2. Si estamos en el HOME, evaluamos qué tanto ha bajado el usuario.
+      // Se mostrará solo cuando baje más del 30% de la altura de su pantalla inicial.
+      if (window.scrollY > window.innerHeight * 0.3) {
+        setIsVisible(true)
+      } else {
+        setIsVisible(false)
+      }
+    }
+
+    // Comprobamos la visibilidad nada más cargar la ruta actual
+    checkVisibility()
+
+    // Comprobamos la visibilidad cada vez que el usuario hace scroll
+    window.addEventListener('scroll', checkVisibility)
+
+    // Limpiamos el evento cuando el componente se desmonta o cambia de página
+    return () => window.removeEventListener('scroll', checkVisibility)
+  }, [pathname])
+
   return (
     <a
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-8 right-8 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:scale-110 transition-transform duration-300 z-50 flex items-center justify-center"
+      className={`fixed bottom-8 right-8 bg-[#25D366] text-white p-4 rounded-full shadow-lg z-50 flex items-center justify-center transition-all duration-500 transform ${
+        isVisible
+          ? 'opacity-100 translate-y-0 scale-100 hover:scale-110'
+          : 'opacity-0 translate-y-10 scale-95 pointer-events-none'
+      }`}
       href="https://wa.me/"
       target="_blank"
       rel="noreferrer"
