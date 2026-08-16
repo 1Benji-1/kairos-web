@@ -29,7 +29,7 @@ export default function Hero() {
         <div className="flex flex-col items-center mt-2 md:mt-0">
           <div className="w-12 h-[1px] bg-secondary/80 mb-3"></div>
           <span className="text-xs md:text-sm font-label-sm tracking-[0.3em] uppercase text-white/90">
-            By Daniela Vaca • Wedding Planner
+            By Daniela Vaca • Event Planner
           </span>
         </div>
 

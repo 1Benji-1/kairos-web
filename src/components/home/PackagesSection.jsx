@@ -172,46 +172,87 @@ export default function PackagesSection() {
     }
   }
 
+  // NUEVA FUNCIÓN: Centrar la tarjeta al hacerle clic
+  function handleCardClick(e) {
+    // Si el clic fue un arrastre accidental, lo ignoramos
+    if (hasDraggedRef.current) return
+
+    // Si el usuario hizo clic en el enlace "Ver Detalles", dejamos que navegue
+    if (e.target.closest('a') || e.target.closest('button')) return
+
+    const card = e.currentTarget
+    const track = trackRef.current
+    if (!track || !card) return
+
+    // Calculamos el centro de la pantalla y el centro de la tarjeta clickeada
+    const trackCenter = track.clientWidth / 2
+    const cardCenter = card.offsetLeft + (card.clientWidth / 2)
+
+    // Determinamos cuánto hay que scrollear
+    let targetScroll = cardCenter - trackCenter
+
+    // Si no estamos en modo infinito, evitamos scrollear más allá de los bordes
+    if (!shouldLoop) {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
+      targetScroll = Math.max(0, Math.min(targetScroll, maxScroll))
+    }
+
+    // Aplicamos el scroll suave
+    scrollPosRef.current = targetScroll
+    pauseThenResume()
+    track.scrollTo({ left: targetScroll, behavior: 'smooth' })
+  }
+
   return (
     <section className="py-24 px-margin-mobile md:px-margin-desktop bg-background" id="paquetes">
       <div className="max-w-container-max mx-auto">
         <div className="text-center mb-16">
-          <h2 className="font-headline-lg text-headline-lg text-tertiary mb-4">Nuestras Propuestas</h2>
-          <p className="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto mb-8">
-            Propuestas integrales diseñadas para adaptarse al estilo y alcance de tu evento.
-          </p>
+          <span className="font-label-sm text-label-sm text-secondary tracking-[0.2em] uppercase mb-4 block">
+            Colección
+          </span>
+          <h2 className="font-headline-lg text-headline-lg text-tertiary mb-10">Nuestras Propuestas</h2>
 
-          <div className="flex flex-wrap justify-center gap-4">
+          {/* Filtros Estilo Editorial */}
+          <div className="flex flex-wrap justify-center gap-6 md:gap-10">
             <button
               onClick={() => setFilter('venue')}
-              className={`px-5 py-2 rounded-full text-xs font-bold tracking-widest transition-colors ${filter === 'venue' ? 'bg-secondary text-white' : 'bg-surface-variant text-on-surface-variant hover:bg-secondary/20'}`}
+              className={`pb-2 text-xs md:text-sm font-label-sm tracking-[0.15em] uppercase transition-all duration-300 border-b-2 ${
+                filter === 'venue'
+                  ? 'border-secondary text-tertiary'
+                  : 'border-transparent text-outline hover:text-secondary'
+              }`}
             >
-              ESPACIOS TODO INCLUIDO
+              Espacios Todo Incluido
             </button>
             <button
               onClick={() => setFilter('service')}
-              className={`px-5 py-2 rounded-full text-xs font-bold tracking-widest transition-colors ${filter === 'service' ? 'bg-secondary text-white' : 'bg-surface-variant text-on-surface-variant hover:bg-secondary/20'}`}
+              className={`pb-2 text-xs md:text-sm font-label-sm tracking-[0.15em] uppercase transition-all duration-300 border-b-2 ${
+                filter === 'service'
+                  ? 'border-secondary text-tertiary'
+                  : 'border-transparent text-outline hover:text-secondary'
+              }`}
             >
-              ORGANIZACIÓN & DÍA D
+              Organización & Día D
             </button>
           </div>
         </div>
 
         {loading ? (
-          <p className="text-center py-12 font-bold text-secondary">Cargando catálogo...</p>
+          <p className="text-center py-12 font-label-sm text-secondary tracking-widest uppercase">Cargando colección...</p>
         ) : filteredPackages.length === 0 ? (
-          <p className="text-center py-12 font-bold text-secondary">No hay propuestas disponibles en esta categoría.</p>
+          <p className="text-center py-12 text-on-surface-variant font-body-md">No hay propuestas disponibles en esta categoría por el momento.</p>
         ) : (
           <div className="relative group">
             <button
               type="button"
               aria-label="Ver propuesta anterior"
               onClick={() => scrollByCard(-1)}
-              className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-11 h-11 rounded-full bg-surface champagne-glow border border-outline-variant/40 items-center justify-center text-tertiary hover:bg-secondary hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300"
+              className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 z-10 w-12 h-12 rounded-full bg-surface shadow-md border border-outline-variant/30 items-center justify-center text-tertiary hover:bg-secondary hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
             >
-              <span className="material-symbols-outlined">chevron_left</span>
+              <span className="material-symbols-outlined">arrow_back</span>
             </button>
 
+            {/* Agregamos position relative al track para que la matemática de offsetLeft sea perfecta */}
             <div
               ref={trackRef}
               onPointerDown={handlePointerDown}
@@ -222,10 +263,14 @@ export default function PackagesSection() {
               onTouchStart={() => { if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current); setIsPaused(true) }}
               onTouchEnd={handleTouchEnd}
               onClickCapture={handleClickCapture}
-              className={`flex gap-8 overflow-x-auto gallery-scroll select-none cursor-grab active:cursor-grabbing ${shouldLoop ? 'marquee-fade' : 'md:justify-center'}`}
+              className={`relative flex gap-4 md:gap-8 overflow-x-auto gallery-scroll select-none cursor-grab active:cursor-grabbing py-8 -mx-margin-mobile px-margin-mobile md:-mx-0 md:px-0 ${shouldLoop ? 'marquee-fade' : 'md:justify-center'}`}
             >
               {trackPackages.map((pkg, index) => (
-                <div key={`${pkg.id}-${index}`} className="w-[320px] sm:w-[360px] shrink-0">
+                <div
+                  key={`${pkg.id}-${index}`}
+                  className="w-[85vw] sm:w-[320px] md:w-[360px] shrink-0 cursor-pointer"
+                  onClick={handleCardClick}
+                >
                   <PackageCard pkg={pkg} />
                 </div>
               ))}
@@ -235,9 +280,9 @@ export default function PackagesSection() {
               type="button"
               aria-label="Ver siguiente propuesta"
               onClick={() => scrollByCard(1)}
-              className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-11 h-11 rounded-full bg-surface champagne-glow border border-outline-variant/40 items-center justify-center text-tertiary hover:bg-secondary hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300"
+              className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 z-10 w-12 h-12 rounded-full bg-surface shadow-md border border-outline-variant/30 items-center justify-center text-tertiary hover:bg-secondary hover:text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all duration-300"
             >
-              <span className="material-symbols-outlined">chevron_right</span>
+              <span className="material-symbols-outlined">arrow_forward</span>
             </button>
           </div>
         )}
