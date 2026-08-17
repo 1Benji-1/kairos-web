@@ -1,81 +1,72 @@
 export default function SpecsAndServices({ includes, services, notIncludes }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter mb-24">
+    <div className="mb-24 space-y-24">
 
-      {/* COLUMNA IZQUIERDA: ¿QUÉ INCLUYE? */}
-      <section className="md:col-span-6 bg-primary-container rounded-xl p-8 md:p-12 champagne-glow flex flex-col justify-between">
-        <div>
-          <div className="flex items-center gap-3 mb-8">
-            <span className="material-symbols-outlined text-secondary" style={{ fontSize: '32px' }}>
-              domain
-            </span>
-            <h2 className="font-headline-md text-headline-md text-on-surface">Especificaciones Incluidas</h2>
-          </div>
-          <ul className="space-y-8">
-            {includes?.map((item, index) => (
-              <li key={index} className="flex gap-4">
-                <span className="material-symbols-outlined text-outline mt-1">{item.icon || 'check_circle'}</span>
-                <div>
-                  <h3 className="font-label-sm text-label-sm text-on-surface uppercase tracking-wide mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-on-surface-variant">{item.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* COLUMNA DERECHA: SERVICIOS Y ¿QUÉ NO INCLUYE? */}
-      <section className="md:col-span-6 bg-surface-container rounded-xl p-8 md:p-12 champagne-glow flex flex-col gap-10">
-
-        {/* SERVICIOS (Se mantiene por compatibilidad con datos viejos) */}
-        {services && services.length > 0 && (
-          <div>
-            <div className="flex items-center gap-3 mb-8">
-              <span className="material-symbols-outlined text-secondary" style={{ fontSize: '32px' }}>
-                volunteer_activism
-              </span>
-              <h2 className="font-headline-md text-headline-md text-on-surface">Servicios Integrales</h2>
+      {includes && includes.length > 0 && (
+        <section className="bg-surface-container-low -mx-margin-mobile px-margin-mobile md:-mx-margin-desktop md:px-margin-desktop py-20 md:py-24 rounded-[40px] shadow-sm">
+          <div className="max-w-container-max mx-auto">
+            <div className="text-center mb-16">
+              <span className="font-label-sm text-secondary tracking-[0.2em] uppercase mb-4 block">Detalles</span>
+              <h2 className="font-headline-lg text-4xl md:text-5xl text-tertiary">¿Qué incluye la propuesta?</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {services.map((item, index) => (
-                <div key={index} className="glass-panel p-6 rounded-lg">
-                  <span className="material-symbols-outlined text-secondary mb-3 block">{item.icon}</span>
-                  <h3 className="font-label-sm text-label-sm text-on-surface uppercase tracking-wide mb-2">
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16">
+              {includes.map((item, index) => (
+                <div key={index} className="flex flex-col border-t border-outline-variant/40 pt-8 group">
+                  <span className="material-symbols-outlined text-secondary mb-6 text-4xl transition-transform duration-500 group-hover:-translate-y-2">
+                    {item.icon || 'check'}
+                  </span>
+                  <h3 className="font-headline-md text-xl text-tertiary mb-4">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-on-surface-variant">{item.text}</p>
+                  <p className="text-on-surface-variant leading-loose">
+                    {item.text}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
-        )}
+        </section>
+      )}
 
-        {/* ¿QUÉ NO INCLUYE? (El nuevo bloque dinámico) */}
-        {notIncludes && notIncludes.length > 0 && (
-          <div>
-            <div className="flex items-center gap-3 mb-6">
-              <span className="material-symbols-outlined text-error" style={{ fontSize: '32px' }}>
-                cancel
-              </span>
-              <h2 className="font-headline-md text-headline-md text-on-surface">Costos Externos (No Incluye)</h2>
-            </div>
-            <ul className="space-y-3 bg-surface p-6 rounded-lg border border-outline-variant/30">
+      {services && services.length > 0 && (
+        <section className="max-w-4xl mx-auto">
+          <div className="text-center mb-16">
+            <span className="font-label-sm text-secondary tracking-[0.2em] uppercase mb-4 block">Metodología</span>
+            <h2 className="font-headline-lg text-4xl md:text-5xl text-tertiary">Servicios Integrales</h2>
+          </div>
+          <div className="space-y-6">
+            {services.map((item, index) => (
+              <div key={index} className="flex flex-col md:flex-row gap-6 md:gap-10 items-start md:items-center bg-surface p-8 md:p-10 rounded-2xl border border-outline-variant/20 hover:border-secondary/50 transition-colors duration-500">
+                <div className="flex items-center justify-center w-14 h-14 rounded-full bg-secondary/10 text-secondary shrink-0">
+                  <span className="material-symbols-outlined text-2xl">{item.icon || 'favorite'}</span>
+                </div>
+                <div>
+                  <h3 className="font-headline-md text-xl text-tertiary mb-2">{item.title}</h3>
+                  <p className="text-on-surface-variant leading-relaxed">{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {notIncludes && notIncludes.length > 0 && (
+        <section className="max-w-3xl mx-auto pt-10">
+          <div className="text-center bg-surface p-10 md:p-14 rounded-3xl border border-outline-variant/30">
+            <h3 className="font-label-sm text-outline tracking-[0.2em] uppercase mb-10">Costos no incluidos en el paquete</h3>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-left">
               {notIncludes.map((item, index) => (
-                <li key={index} className="flex gap-3 items-start">
-                  <span className="material-symbols-outlined text-error/70 mt-0.5" style={{ fontSize: '20px' }}>
-                    close
-                  </span>
-                  <span className="text-on-surface-variant text-sm">{item}</span>
+                <li key={index} className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-outline/40 text-sm">close</span>
+                  <span className="text-on-surface-variant">{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-        )}
+        </section>
+      )}
 
-      </section>
     </div>
   )
 }

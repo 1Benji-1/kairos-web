@@ -2,8 +2,9 @@ import { Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import PackagesManager from './PackagesManager'
 import PackageForm from './PackageForm'
-import FaqManager from './FaqManager' // <-- Importado
-import FaqForm from './FaqForm'       // <-- Importado
+import FaqManager from './FaqManager'
+import FaqForm from './FaqForm'
+import ContactsManager from './ContactsManager'
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -27,6 +28,9 @@ export default function Dashboard() {
           <Link to="/dashboard/faqs" className="px-4 py-2 bg-surface-variant rounded font-label-sm hover:bg-secondary hover:text-white transition-colors">
             FAQs
           </Link>
+          <Link to="/dashboard/contactos" className="px-4 py-2 bg-surface-variant rounded font-label-sm hover:bg-secondary hover:text-white transition-colors relative">
+            Mensajes
+          </Link>
           <button onClick={handleLogout} className="border border-error text-error px-4 py-2 rounded font-label-sm hover:bg-error hover:text-on-error transition-colors">
             Salir
           </button>
@@ -36,15 +40,15 @@ export default function Dashboard() {
       <Routes>
         <Route path="/" element={<DashboardResumen />} />
 
-        {/* Rutas de Paquetes */}
         <Route path="/paquetes" element={<PackagesManager />} />
         <Route path="/paquetes/nuevo" element={<PackageForm />} />
         <Route path="/paquetes/editar/:id" element={<PackageForm />} />
 
-        {/* Rutas de FAQs */}
         <Route path="/faqs" element={<FaqManager />} />
         <Route path="/faqs/nuevo" element={<FaqForm />} />
         <Route path="/faqs/editar/:id" element={<FaqForm />} />
+
+        <Route path="/contactos" element={<ContactsManager />} />
       </Routes>
     </div>
   )

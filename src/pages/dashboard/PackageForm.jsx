@@ -4,24 +4,24 @@ import { supabase } from '../../lib/supabase'
 
 export default function PackageForm() {
   const navigate = useNavigate()
-  const { id } = useParams() // Si hay ID en la URL, estamos en modo Edición
+  const { id } = useParams()
   const isEditing = Boolean(id)
 
   const [loading, setLoading] = useState(false)
   const [imageFile, setImageFile] = useState(null)
   const [currentImageUrl, setCurrentImageUrl] = useState('')
 
-  // Estado base del formulario
+  const [existingGallery, setExistingGallery] = useState([])
+  const [newGalleryFiles, setNewGalleryFiles] = useState([])
+
   const [formData, setFormData] = useState({
     name: '', slug: '', type: 'service', category: '',
     tagline: '', description: '', price_amount: '', capacity: '', location: '', is_active: true
   })
 
-  // Listas dinámicas (Arrays)
   const [includes, setIncludes] = useState([])
   const [notIncludes, setNotIncludes] = useState([])
 
-  // Cargar datos si estamos editando
   useEffect(() => {
     if (isEditing) {
       async function fetchPackage() {
@@ -36,6 +36,7 @@ export default function PackageForm() {
           setIncludes(data.includes || [])
           setNotIncludes(data.not_includes || [])
           setCurrentImageUrl(data.card_image || '')
+          setExistingGallery(data.gallery || [])
         }
       }
       fetchPackage()
@@ -48,12 +49,11 @@ export default function PackageForm() {
   }
 
   function generateSlug() {
-    if (isEditing) return // Evitamos cambiar el slug si ya está publicado
+    if (isEditing) return
     const slug = formData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
     setFormData({ ...formData, slug })
   }
 
-  // --- LÓGICA DE LISTAS DINÁMICAS ---
   const addInclude = () => setIncludes([...includes, { icon: 'check_circle', title: '', text: '' }])
   const updateInclude = (index, field, value) => {
     const newIncludes = [...includes]
@@ -69,7 +69,21 @@ export default function PackageForm() {
     setNotIncludes(newNotIncludes)
   }
   const removeNotInclude = (index) => setNotIncludes(notIncludes.filter((_, i) => i !== index))
-  // ----------------------------------
+
+  const handleGalleryChange = (e) => {
+    if (e.target.files) {
+      const filesArray = Array.from(e.target.files)
+      setNewGalleryFiles(prev => [...prev, ...filesArray])
+    }
+  }
+
+  const removeExistingGalleryImage = (index) => {
+    setExistingGallery(existingGallery.filter((_, i) => i !== index))
+  }
+
+  const removeNewGalleryFile = (index) => {
+    setNewGalleryFiles(newGalleryFiles.filter((_, i) => i !== index))
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -77,10 +91,9 @@ export default function PackageForm() {
 
     let finalImageUrl = currentImageUrl
 
-    // Si se subió una imagen nueva, la procesamos
     if (imageFile) {
       const fileExt = imageFile.name.split('.').pop()
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
+      const fileName = `${Date.now()}-main.${fileExt}`
       const { error: uploadError } = await supabase.storage.from('kairos-images').upload(`paquetes/${fileName}`, imageFile)
 
       if (!uploadError) {
@@ -89,10 +102,24 @@ export default function PackageForm() {
       }
     }
 
+    let finalGallery = [...existingGallery]
+    for (let i = 0; i < newGalleryFiles.length; i++) {
+      const file = newGalleryFiles[i]
+      const fileExt = file.name.split('.').pop()
+      const fileName = `${Date.now()}-gal-${i}.${fileExt}`
+      const { error: uploadError } = await supabase.storage.from('kairos-images').upload(`paquetes/${fileName}`, file)
+
+      if (!uploadError) {
+        const { data } = supabase.storage.from('kairos-images').getPublicUrl(`paquetes/${fileName}`)
+        finalGallery.push({ src: data.publicUrl, alt: formData.name })
+      }
+    }
+
     const payload = {
       ...formData,
       price_amount: formData.price_amount ? Number(formData.price_amount) : null,
       card_image: finalImageUrl,
+      gallery: finalGallery,
       includes,
       not_includes: notIncludes
     }
@@ -111,7 +138,6 @@ export default function PackageForm() {
     if (dbError) {
       alert('Error: ' + dbError.message)
     } else {
-      alert(`¡Paquete ${isEditing ? 'actualizado' : 'creado'} con éxito!`)
       navigate('/dashboard/paquetes')
     }
   }
@@ -124,7 +150,6 @@ export default function PackageForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* ESTADO DEL PAQUETE */}
         <div className="flex items-center gap-2 bg-surface p-4 rounded border border-outline-variant/30">
           <input type="checkbox" name="is_active" checked={formData.is_active} onChange={handleChange} id="is_active" className="w-5 h-5" />
           <label htmlFor="is_active" className="font-bold text-on-surface-variant">Paquete Público (Visible en la web)</label>
@@ -160,7 +185,6 @@ export default function PackageForm() {
           </div>
         </div>
 
-        {/* TEXTOS */}
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-bold text-on-surface-variant mb-2">Eslogan (Tagline)</label>
@@ -172,7 +196,6 @@ export default function PackageForm() {
           </div>
         </div>
 
-        {/* ¿QUÉ INCLUYE? (Lista Dinámica) */}
         <div className="border border-outline-variant/50 p-6 rounded bg-surface">
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-bold text-tertiary">¿Qué INCLUYE?</h3>
@@ -189,7 +212,6 @@ export default function PackageForm() {
           ))}
         </div>
 
-        {/* ¿QUÉ NO INCLUYE? (Lista Dinámica simple) */}
         <div className="border border-outline-variant/50 p-6 rounded bg-surface">
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-bold text-tertiary">¿Qué NO incluye? (Costos externos)</h3>
@@ -203,17 +225,42 @@ export default function PackageForm() {
           ))}
         </div>
 
-        {/* IMAGEN */}
-        <div className="border-2 border-dashed border-outline-variant p-6 rounded text-center bg-surface">
-          <label className="block text-sm font-bold text-on-surface-variant mb-4">Foto Principal</label>
-          {currentImageUrl && !imageFile && (
-            <img src={currentImageUrl} alt="Actual" className="h-32 mx-auto mb-4 object-cover rounded" />
-          )}
-          <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files[0])} className="text-sm" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-outline-variant/30 pt-8">
+          <div className="border-2 border-dashed border-outline-variant p-6 rounded text-center bg-surface">
+            <label className="block text-sm font-bold text-on-surface-variant mb-4">Foto Principal (Portada)</label>
+            {currentImageUrl && !imageFile && (
+              <img src={currentImageUrl} alt="Actual" className="h-32 mx-auto mb-4 object-cover rounded shadow-md" />
+            )}
+            <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files[0])} className="text-sm w-full" />
+          </div>
+
+          <div className="border-2 border-dashed border-outline-variant p-6 rounded text-center bg-surface flex flex-col justify-between">
+            <label className="block text-sm font-bold text-on-surface-variant mb-4">Imágenes de Galería</label>
+
+            <div className="flex flex-wrap gap-3 justify-center mb-4">
+              {existingGallery.map((img, index) => (
+                <div key={`exist-${index}`} className="relative w-16 h-16 group">
+                  <img src={img.src} alt={img.alt} className="w-full h-full object-cover rounded shadow-sm" />
+                  <button type="button" onClick={() => removeExistingGalleryImage(index)} className="absolute -top-2 -right-2 bg-error text-white w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs">×</button>
+                </div>
+              ))}
+              {newGalleryFiles.map((file, index) => (
+                <div key={`new-${index}`} className="relative w-16 h-16 group">
+                  <img src={URL.createObjectURL(file)} alt="preview" className="w-full h-full object-cover rounded shadow-sm opacity-70" />
+                  <button type="button" onClick={() => removeNewGalleryFile(index)} className="absolute -top-2 -right-2 bg-error text-white w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs">×</button>
+                </div>
+              ))}
+            </div>
+
+            <label className="text-xs bg-tertiary text-on-tertiary px-4 py-2 rounded cursor-pointer hover:bg-tertiary/90 transition-colors w-fit mx-auto">
+              + Seleccionar Múltiples Fotos
+              <input type="file" multiple accept="image/*" onChange={handleGalleryChange} className="hidden" />
+            </label>
+          </div>
         </div>
 
-        <button type="submit" disabled={loading} className="w-full bg-tertiary text-on-tertiary py-4 rounded font-bold tracking-widest hover:bg-tertiary/90 disabled:opacity-50">
-          {loading ? 'Guardando...' : (isEditing ? 'Actualizar Paquete' : 'Crear Paquete')}
+        <button type="submit" disabled={loading} className="w-full bg-tertiary text-on-tertiary py-4 rounded font-bold tracking-widest uppercase hover:bg-tertiary/90 disabled:opacity-50 mt-8">
+          {loading ? 'Guardando y subiendo imágenes...' : (isEditing ? 'Actualizar Paquete' : 'Crear Paquete')}
         </button>
       </form>
     </div>
