@@ -31,7 +31,7 @@ export default function AboutDaniela() {
             </p>
 
             <p className="font-body-md text-base text-on-surface-variant/90 mb-10 leading-loose">
-              Mi enfoque se centra en comprender la visión única de cada pareja y traducirla en un evento impecable donde cada detalle fluye con absoluta naturalidad. Para mí, organizar una boda no es solo coordinar proveedores, es tejer una historia, su historia, en un entorno de elegancia atemporal y cuidado meticuloso.
+              Mi enfoque se centra en comprender la visión única de cada cliente y traducirla en un evento impecable donde cada detalle fluye con absoluta naturalidad. Para mí, organizar un evento no es solo coordinar proveedores, es crear una experiencia memorable en un entorno de elegancia atemporal y cuidado meticuloso.
             </p>
 
             <div className="border-l-[2px] border-secondary pl-6 flex flex-col justify-center">

@@ -11,7 +11,7 @@ export default function CtaBanner() {
         </span>
 
         <h2 className="font-headline-lg text-4xl md:text-5xl text-tertiary mb-6">
-          Comencemos a diseñar tu historia
+          Comencemos a diseñar tu próximo evento
         </h2>
 
         <p className="font-body-lg text-lg text-on-surface-variant mb-12 leading-relaxed max-w-2xl mx-auto">

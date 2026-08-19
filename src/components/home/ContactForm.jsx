@@ -51,10 +51,10 @@ export default function ContactForm() {
             Comencemos a crear
           </span>
           <h2 className="font-headline-lg text-4xl md:text-5xl text-tertiary mb-6">
-            Diseñemos tu Boda Soñada
+            Diseñemos tu Evento Ideal
           </h2>
           <p className="font-body-md text-lg text-on-surface-variant max-w-2xl mx-auto">
-            Nos encantaría conocer los detalles de tu gran día. Completa el siguiente formulario y Daniela se pondrá en contacto contigo a la brevedad.
+            Nos encantaría conocer los detalles de tu próxima celebración. Completa el siguiente formulario y Daniela se pondrá en contacto contigo a la brevedad.
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function ContactForm() {
               <label className="block text-xs font-label-sm text-tertiary/80 uppercase tracking-widest mb-2" htmlFor="details">
                 Cuéntanos sobre tu visión
               </label>
-              <textarea className={`${inputClass} resize-none min-h-[100px]`} id="details" value={formData.details} onChange={handleChange} placeholder="¿Tienen algún estilo en mente? ¿Locación soñada?"></textarea>
+              <textarea className={`${inputClass} resize-none min-h-[100px]`} id="details" value={formData.details} onChange={handleChange} placeholder="¿Tienes algún estilo en mente? ¿Tipo de evento o locación preferida?"></textarea>
             </div>
 
             <div className="pt-8 flex flex-col items-center gap-4">

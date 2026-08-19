@@ -32,7 +32,7 @@ export default function Faq() {
           </p>
           <a
             className="inline-flex items-center gap-2 bg-tertiary text-on-tertiary px-8 py-4 rounded hover:bg-tertiary/90 transition-all font-label-sm text-label-sm tracking-widest"
-            href="https://wa.me/"
+            href="https://wa.me/+59160844973"
             target="_blank"
             rel="noreferrer"
           >

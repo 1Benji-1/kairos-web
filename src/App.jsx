@@ -4,6 +4,7 @@ import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import WhatsappButton from './components/layout/WhatsappButton'
 import ScrollToHash from './components/layout/ScrollToHash'
+import Preloader from './components/layout/Preloader' // <-- 1. Importar
 
 // Páginas Públicas
 import Home from './pages/Home'
@@ -15,7 +16,6 @@ import NotFound from './pages/NotFound'
 import Dashboard from './pages/dashboard/Dashboard'
 import Login from './pages/dashboard/Login'
 
-// Componente para proteger rutas
 function ProtectedRoute({ children }) {
   const { session, loading } = useAuth()
 
@@ -27,27 +27,20 @@ function ProtectedRoute({ children }) {
 
 export default function App() {
   const { pathname } = useLocation()
-
-  // Verificamos si la URL actual es el login o empieza con /dashboard
   const isAdminRoute = pathname === '/login' || pathname.startsWith('/dashboard')
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-background">
+      <Preloader /> {/* <-- 2. Añadir aquí */}
       <ScrollToHash />
 
-      {/* Solo renderizamos el Navbar si NO estamos en admin/login */}
       {!isAdminRoute && <Navbar />}
 
       <Routes>
-        {/* Rutas Públicas */}
         <Route path="/" element={<Home />} />
         <Route path="/paquetes/:slug" element={<PaqueteDetalle />} />
         <Route path="/faq" element={<Faq />} />
-
-        {/* Ruta de Login */}
         <Route path="/login" element={<Login />} />
-
-        {/* Rutas Protegidas del Dashboard */}
         <Route
           path="/dashboard/*"
           element={
@@ -56,11 +49,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      {/* Solo renderizamos el Footer y botón de WhatsApp si NO estamos en admin/login */}
       {!isAdminRoute && (
         <>
           <Footer />
