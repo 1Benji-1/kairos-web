@@ -6,51 +6,63 @@ export default function FaqManager() {
   const { faqs, loading, refreshFaqs } = useFaqs()
 
   async function handleDelete(id, label) {
-    if (!window.confirm(`¿Estás seguro de eliminar la categoría "${label}" y todas sus preguntas?`)) return
+    if (!window.confirm(`¿Eliminar la categoría "${label}" y todas sus preguntas?`)) return
     const { error } = await supabase.from('faq_categories').delete().eq('id', id)
-    if (error) alert('Error al eliminar: ' + error.message)
-    else refreshFaqs()
+    if (!error) refreshFaqs()
   }
 
-  if (loading) return <p className="text-center py-12">Cargando FAQs...</p>
+  if (loading) return <p className="text-center py-20 text-outline font-label-sm tracking-widest uppercase">Cargando preguntas frecuentes...</p>
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="font-headline-md text-tertiary">Gestión de Preguntas Frecuentes</h2>
-        <Link to="/dashboard/faqs/nuevo" className="bg-tertiary text-on-tertiary px-6 py-2 rounded font-label-sm hover:bg-tertiary/90">
-          + Nueva Categoría FAQ
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+        <div>
+          <h2 className="font-headline-lg text-4xl text-tertiary mb-2">Preguntas Frecuentes</h2>
+          <p className="text-on-surface-variant">Gestiona las dudas para brindar claridad a tus clientes.</p>
+        </div>
+        <Link
+          to="/dashboard/faqs/nuevo"
+          className="bg-tertiary text-white px-8 py-4 rounded-xl font-label-sm text-xs tracking-widest uppercase hover:bg-tertiary/90 shadow-md transition-all flex items-center gap-2"
+        >
+          <span className="material-symbols-outlined text-[18px]">add</span>
+          Crear Categoría
         </Link>
       </div>
 
-      <div className="bg-surface-container rounded-xl overflow-hidden border border-outline-variant/30">
-        <table className="w-full text-left">
-          <thead className="bg-primary-container border-b border-outline-variant/30">
-            <tr>
-              <th className="p-4 font-label-sm text-outline">Categoría</th>
-              <th className="p-4 font-label-sm text-outline">Cant. Preguntas</th>
-              <th className="p-4 font-label-sm text-outline">Estado</th>
-              <th className="p-4 font-label-sm text-outline">Acciones</th>
+      <div className="bg-white rounded-[24px] shadow-sm border border-outline-variant/20 overflow-hidden">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-outline-variant/20 bg-surface-container-low/50">
+              <th className="p-6 font-label-sm text-[10px] tracking-[0.2em] uppercase text-outline">Categoría</th>
+              <th className="p-6 font-label-sm text-[10px] tracking-[0.2em] uppercase text-outline">Volumen</th>
+              <th className="p-6 font-label-sm text-[10px] tracking-[0.2em] uppercase text-outline">Estado</th>
+              <th className="p-6 font-label-sm text-[10px] tracking-[0.2em] uppercase text-outline text-right">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {faqs.map((cat) => (
-              <tr key={cat.id} className="border-b border-outline-variant/20 hover:bg-surface-variant/50">
-                <td className="p-4 font-body-md font-bold">{cat.label}</td>
-                <td className="p-4 text-sm">{cat.items?.length || 0} preguntas</td>
-                <td className="p-4">
-                  <span className={`px-2 py-1 text-xs rounded-full ${cat.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                    {cat.is_active ? 'Activo' : 'Oculto'}
+              <tr key={cat.id} className="border-b border-outline-variant/10 hover:bg-surface-container-low/30 transition-colors">
+                <td className="p-6 font-headline-md text-tertiary text-lg">{cat.label}</td>
+                <td className="p-6 text-sm text-on-surface-variant">{cat.items?.length || 0} preguntas</td>
+                <td className="p-6">
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-label-sm tracking-widest uppercase rounded-full ${cat.is_active ? 'bg-green-100 text-green-700' : 'bg-surface-variant text-outline'}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${cat.is_active ? 'bg-green-500' : 'bg-outline'}`}></span>
+                    {cat.is_active ? 'Visible' : 'Oculto'}
                   </span>
                 </td>
-                <td className="p-4 space-x-3">
-                  <Link to={`/dashboard/faqs/editar/${cat.id}`} className="text-secondary text-sm hover:underline font-bold">Editar</Link>
-                  <button onClick={() => handleDelete(cat.id, cat.label)} className="text-error text-sm hover:underline font-bold">Eliminar</button>
+                <td className="p-6 text-right space-x-4">
+                  <Link to={`/dashboard/faqs/editar/${cat.id}`} className="text-xs font-label-sm uppercase tracking-widest text-secondary hover:text-tertiary transition-colors">Editar</Link>
+                  <button onClick={() => handleDelete(cat.id, cat.label)} className="text-xs font-label-sm uppercase tracking-widest text-error hover:text-error/70 transition-colors">Eliminar</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {faqs.length === 0 && (
+          <div className="text-center py-20">
+            <p className="text-outline font-label-sm tracking-widest uppercase">No hay categorías creadas.</p>
+          </div>
+        )}
       </div>
     </div>
   )

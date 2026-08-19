@@ -7,73 +7,81 @@ export default function ContactsManager() {
 
   async function fetchContacts() {
     setLoading(true)
-    const { data, error } = await supabase
-      .from('contactos')
-      .select('*')
-      .order('created_at', { ascending: false })
-
-    if (!error && data) {
-      setContacts(data)
-    }
+    const { data, error } = await supabase.from('contactos').select('*').order('created_at', { ascending: false })
+    if (!error && data) setContacts(data)
     setLoading(false)
   }
 
-  useEffect(() => {
-    fetchContacts()
-  }, [])
+  useEffect(() => { fetchContacts() }, [])
 
   async function handleDelete(id, name) {
     if (!window.confirm(`¿Estás seguro de eliminar el mensaje de "${name}"?`)) return
     const { error } = await supabase.from('contactos').delete().eq('id', id)
-    if (!error) {
-      fetchContacts()
-    } else {
-      alert('Error al eliminar: ' + error.message)
-    }
+    if (!error) fetchContacts()
   }
 
-  if (loading) return <p className="text-center py-12">Cargando mensajes...</p>
+  if (loading) return <p className="text-center py-20 text-outline font-label-sm tracking-widest uppercase">Cargando bandeja...</p>
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="font-headline-md text-tertiary">Bandeja de Mensajes</h2>
+      <div className="mb-12">
+        <h2 className="font-headline-lg text-4xl text-tertiary mb-2">Bandeja de Entrada</h2>
+        <p className="text-on-surface-variant">Solicitudes de contacto de tus clientes.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6">
         {contacts.map((contact) => (
-          <div key={contact.id} className="bg-surface-container p-6 rounded-xl border border-outline-variant/30 flex flex-col md:flex-row justify-between gap-6">
-            <div className="flex-grow space-y-4">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="font-headline-md text-tertiary">{contact.name}</h3>
-                  <p className="font-label-sm text-secondary tracking-widest uppercase">{new Date(contact.created_at).toLocaleDateString()}</p>
-                </div>
-                <button onClick={() => handleDelete(contact.id, contact.name)} className="text-error text-xs uppercase font-bold tracking-widest hover:underline">
-                  Eliminar
-                </button>
-              </div>
+          <div key={contact.id} className="bg-white p-8 rounded-[24px] border border-outline-variant/20 shadow-sm relative group transition-all hover:shadow-md">
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm bg-surface p-4 rounded border border-outline-variant/20">
-                <div><span className="font-bold text-tertiary block mb-1">Email:</span> {contact.email}</div>
-                <div><span className="font-bold text-tertiary block mb-1">Teléfono:</span> {contact.phone}</div>
-                <div><span className="font-bold text-tertiary block mb-1">Fecha Evento:</span> {contact.date || '-'}</div>
-                <div><span className="font-bold text-tertiary block mb-1">Invitados:</span> {contact.guests || '-'}</div>
-                <div className="md:col-span-2"><span className="font-bold text-tertiary block mb-1">Servicio:</span> {contact.package || '-'}</div>
-              </div>
+            <button
+              onClick={() => handleDelete(contact.id, contact.name)}
+              className="absolute top-8 right-8 text-outline hover:text-error transition-colors"
+            >
+              <span className="material-symbols-outlined">delete</span>
+            </button>
 
-              {contact.details && (
-                <div className="bg-primary-container p-4 rounded text-sm text-on-surface-variant italic border-l-2 border-secondary">
-                  "{contact.details}"
-                </div>
-              )}
+            <div className="mb-8">
+              <span className="font-label-sm text-[10px] text-secondary tracking-widest uppercase block mb-2">
+                {new Date(contact.created_at).toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+              </span>
+              <h3 className="font-headline-md text-2xl text-tertiary">{contact.name}</h3>
             </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-y-6 gap-x-4 mb-8">
+              <div>
+                <span className="block text-[10px] font-label-sm tracking-widest uppercase text-outline mb-1">Email</span>
+                <span className="text-sm font-medium text-tertiary">{contact.email}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] font-label-sm tracking-widest uppercase text-outline mb-1">Teléfono</span>
+                <span className="text-sm font-medium text-tertiary">{contact.phone}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] font-label-sm tracking-widest uppercase text-outline mb-1">Fecha Evento</span>
+                <span className="text-sm font-medium text-tertiary">{contact.date || 'No especificada'}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] font-label-sm tracking-widest uppercase text-outline mb-1">Invitados</span>
+                <span className="text-sm font-medium text-tertiary">{contact.guests || '-'}</span>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-low p-6 rounded-xl border border-outline-variant/20">
+              <span className="block text-[10px] font-label-sm tracking-widest uppercase text-secondary mb-3">
+                Interés: {contact.package || 'Consulta general'}
+              </span>
+              <p className="text-on-surface-variant text-sm italic leading-relaxed">
+                {contact.details ? `"${contact.details}"` : 'El cliente no dejó detalles adicionales.'}
+              </p>
+            </div>
+
           </div>
         ))}
 
         {contacts.length === 0 && (
-          <div className="p-8 text-center bg-surface-container rounded-xl border border-outline-variant/30">
-            <p className="text-on-surface-variant">No hay mensajes nuevos.</p>
+          <div className="text-center py-20 bg-white border border-outline-variant/20 rounded-[24px]">
+            <span className="material-symbols-outlined text-4xl text-outline/30 mb-4 block">inbox</span>
+            <p className="text-outline font-label-sm tracking-widest uppercase">Tu bandeja está vacía</p>
           </div>
         )}
       </div>

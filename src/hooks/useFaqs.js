@@ -12,15 +12,10 @@ export function useFaqs() {
       .select('*')
       .order('created_at', { ascending: true })
 
-    if (error) {
-      console.error('Error cargando FAQs:', error)
+    if (!error && data) {
+      setFaqs(data)
     } else {
-      // Mapeamos para que el componente FaqTabs siga funcionando sin cambios
-      const formattedData = data.map(cat => ({
-        ...cat,
-        id: cat.slug
-      }))
-      setFaqs(formattedData)
+      console.error(error)
     }
     setLoading(false)
   }

@@ -40,7 +40,7 @@ export default function WhatsappButton() {
           ? 'opacity-100 translate-y-0 scale-100 hover:scale-110'
           : 'opacity-0 translate-y-10 scale-95 pointer-events-none'
       }`}
-      href="https://wa.me/"
+      href="https://wa.me/+59160844973"
       target="_blank"
       rel="noreferrer"
     >
