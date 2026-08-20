@@ -14,14 +14,14 @@ export default function Gallery({ images }) {
     <section className="mb-24 w-full relative group">
       <div
         ref={containerRef}
-        className="flex overflow-x-auto gap-4 md:gap-gutter gallery-scroll snap-x snap-mandatory rounded-xl"
+        className="flex items-center overflow-x-auto gap-4 md:gap-gutter gallery-scroll snap-x snap-mandatory rounded-xl"
       >
         {images.map((img) => (
           <div
             key={img.src}
-            className="w-[85vw] md:w-[60vw] shrink-0 snap-center relative aspect-[16/9] rounded-xl overflow-hidden champagne-glow"
+            className="w-[85vw] md:w-[60vw] shrink-0 snap-center relative rounded-xl overflow-hidden champagne-glow"
           >
-            <img className="object-cover w-full h-full" alt={img.alt} src={img.src} />
+            <img className="w-full h-auto block" alt={img.alt} src={img.src} />
           </div>
         ))}
       </div>

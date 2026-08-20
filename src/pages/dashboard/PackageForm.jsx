@@ -75,6 +75,11 @@ export default function PackageForm() {
     }
   }
 
+  // Funciones para eliminar fotos
+  const removeCoverImage = () => {
+    setImageFile(null)
+    setCurrentImageUrl('')
+  }
   const removeExistingGalleryImage = (index) => setExistingGallery(existingGallery.filter((_, i) => i !== index))
   const removeNewGalleryFile = (index) => setNewGalleryFiles(newGalleryFiles.filter((_, i) => i !== index))
 
@@ -108,7 +113,7 @@ export default function PackageForm() {
     const payload = {
       ...formData,
       price_amount: formData.price_amount ? Number(formData.price_amount) : null,
-      card_image: finalImageUrl,
+      card_image: finalImageUrl || null,
       gallery: finalGallery,
       includes,
       not_includes: notIncludes
@@ -124,6 +129,8 @@ export default function PackageForm() {
   }
 
   const inputClass = "w-full border border-outline-variant/40 bg-surface-container-low p-4 rounded-xl focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all text-sm"
+
+  const coverPreview = imageFile ? URL.createObjectURL(imageFile) : currentImageUrl
 
   return (
     <div className="max-w-5xl mx-auto pb-20">
@@ -240,49 +247,86 @@ export default function PackageForm() {
         <div className="bg-white p-8 rounded-[24px] border border-outline-variant/20 shadow-sm">
           <h3 className="font-headline-md text-2xl text-tertiary mb-6">Imágenes</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="col-span-1 border-2 border-dashed border-outline-variant/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-surface-container-lowest">
+            {/* Foto de Portada */}
+            <div className="col-span-1 border-2 border-dashed border-outline-variant/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-surface-container-lowest relative">
               <span className="font-label-sm text-xs tracking-widest uppercase text-tertiary mb-4 block">Foto Portada</span>
-              {currentImageUrl && !imageFile ? (
-                <img src={currentImageUrl} alt="Portada" className="w-full h-48 object-cover rounded-xl mb-4 shadow-sm" />
+              {coverPreview ? (
+                <div className="relative w-full h-48 rounded-xl overflow-hidden mb-4 shadow-sm group">
+                  <img src={coverPreview} alt="Portada" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={removeCoverImage}
+                    className="absolute top-2 right-2 bg-red-600/90 text-white p-2 rounded-full hover:bg-red-700 transition-colors shadow-md flex items-center justify-center"
+                    title="Eliminar portada"
+                  >
+                    <span className="material-symbols-outlined text-base">delete</span>
+                  </button>
+                </div>
               ) : (
                 <span className="material-symbols-outlined text-4xl text-outline mb-4">image</span>
               )}
               <label className="text-[10px] font-label-sm tracking-widest uppercase bg-tertiary text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-tertiary/90 transition-colors w-full">
-                Elegir Portada
-                <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files[0])} className="hidden" />
+                {coverPreview ? 'Cambiar Portada' : 'Elegir Portada'}
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg, image/jpg, image/webp, image/*"
+                  onChange={(e) => {
+                    if (e.target.files?.[0]) {
+                      setImageFile(e.target.files[0])
+                    }
+                  }}
+                  className="hidden"
+                />
               </label>
             </div>
 
+            {/* Galería Adicional */}
             <div className="col-span-1 md:col-span-2 border-2 border-dashed border-outline-variant/40 rounded-2xl p-6 bg-surface-container-lowest">
               <div className="flex justify-between items-center mb-6">
                 <span className="font-label-sm text-xs tracking-widest uppercase text-tertiary">Galería Adicional</span>
                 <label className="text-[10px] font-label-sm tracking-widest uppercase bg-secondary text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-secondary/90 transition-colors">
                   + Subir Fotos
-                  <input type="file" multiple accept="image/*" onChange={handleGalleryChange} className="hidden" />
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/png, image/jpeg, image/jpg, image/webp, image/*"
+                    onChange={handleGalleryChange}
+                    className="hidden"
+                  />
                 </label>
               </div>
 
               <div className="flex flex-wrap gap-4">
+                {/* Fotos existentes guardadas en Supabase */}
                 {existingGallery.map((img, index) => (
                   <div key={`exist-${index}`} className="relative w-24 h-24 group rounded-xl overflow-hidden shadow-sm">
-                    <img src={img.src} alt={img.alt} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button type="button" onClick={() => removeExistingGalleryImage(index)} className="text-white hover:text-error bg-white/20 p-2 rounded-full backdrop-blur-sm">
-                        <span className="material-symbols-outlined text-sm">delete</span>
-                      </button>
-                    </div>
+                    <img src={img.src} alt={img.alt || 'Foto galería'} className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removeExistingGalleryImage(index)}
+                      className="absolute top-1 right-1 bg-red-600/90 text-white p-1.5 rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shadow-md flex items-center justify-center"
+                      title="Eliminar de galería"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
                   </div>
                 ))}
+
+                {/* Nuevas fotos pendientes de guardar */}
                 {newGalleryFiles.map((file, index) => (
                   <div key={`new-${index}`} className="relative w-24 h-24 group rounded-xl overflow-hidden shadow-sm">
-                    <img src={URL.createObjectURL(file)} alt="preview" className="w-full h-full object-cover opacity-60" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button type="button" onClick={() => removeNewGalleryFile(index)} className="text-white hover:text-error bg-white/20 p-2 rounded-full backdrop-blur-sm">
-                        <span className="material-symbols-outlined text-sm">delete</span>
-                      </button>
-                    </div>
+                    <img src={URL.createObjectURL(file)} alt="preview" className="w-full h-full object-cover opacity-75" />
+                    <button
+                      type="button"
+                      onClick={() => removeNewGalleryFile(index)}
+                      className="absolute top-1 right-1 bg-red-600/90 text-white p-1.5 rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shadow-md flex items-center justify-center"
+                      title="Quitar foto"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
                   </div>
                 ))}
+
                 {existingGallery.length === 0 && newGalleryFiles.length === 0 && (
                   <p className="text-xs text-outline italic w-full text-center py-6">No hay fotos en la galería.</p>
                 )}
